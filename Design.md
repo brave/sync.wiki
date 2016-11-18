@@ -19,11 +19,10 @@
 - To be shared among browser-laptop/Electron, iOS, Android apps.
 - Runs in an extension background page and webviews respectively.
 - Methods to:
-  - Initialize with an existing private key
-  - Generate encryption key pair
-  - Export private key to human friendly key
-  - Import human key to legit key
-  - Write records (accept a record, encrypt with library, format payload, send to server), buffered up to Fastly URL limit (4095 bytes) ~ 20 records
+  - Generate Ed25519 keypair and secretbox key from a random seed
+  - Export random seed to QR code
+  - Import QR code to random seed
+  - Write records (accept a record, encrypt/sign payload, format payload, send to server), buffered up to Fastly URL limit (4095 bytes) ~ 20 records
   - Read records (query S3, decrypt records), by polling and calling browser callback
   - (?) Resolve conflicts
   - (?) Delete collections
