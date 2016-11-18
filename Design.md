@@ -78,13 +78,15 @@ To add a new device, the user has to copy the 32-byte initial random seed to the
 
 All records contain:
 
+```
 {
   uuid: uuid
-  lastModifiedTime: number, timestamp in ms
 }
+```
 
 #### Bookmark
 
+```
 {
 	location: string,
 	title: string,
@@ -96,9 +98,11 @@ All records contain:
 	folderId: number,
 	parentFolderId: number
 }
+```
 
 #### HistorySite
 
+```
 {
   location: string,
   title: string,
@@ -107,36 +111,14 @@ All records contain:
   creationTime: number, //creation time of bookmark
   (?) icon: string // URL of the favicon
 }
-
-#### Frame
-
-(?) Is syncing frames for open tabs enough to sync tabs?
-
-{
-	location: "https://duckduckgo.com/?q=json+browser&t=brave&ia=web",
-	title: string,
-  pinnedLocation: string,
-  history: array, // navigation history
-	(?) icon": string, // favicon URL
-	(?) partitionNumber": number,
-	(?) key": number,
-	(?) provisionalLocation: "https://duckduckgo.com/?q=json+browser&t=brave&ia=web"
-}
+```
 
 #### Site setting
 
+```
 {
   hostPattern: hostPattern,
   zoomLevel: number,
-  mediaPermission: boolean,
-  geolocationPermission: boolean,
-  notificationsPermission: boolean,
-  midiSysexPermission: boolean,
-  pointerLockPermission: boolean,
-  fullscreenPermission: boolean,
-  openExternalPermission: boolean,
-  protocolRegistrationPermission: boolean,
-  savePasswords: boolean, // Only false or undefined/null
   shieldsUp: boolean,
   adControl: string, // (showBraveAds | blockAds | allowAdsAndTracking)
   cookieControl: string, // (block3rdPartyCookie | allowAllCookies)
@@ -144,16 +126,10 @@ All records contain:
   noScript: (number|boolean), // true = block scripts, false = allow, 0 = allow once, 1 = allow until restart
   httpsEverywhere: boolean,
   fingerprintingProtection: boolean,
-  flash: (number|boolean), // approval expiration time if allowed, false if never allow
-  widevine: (number|boolean), // false = block widevine, 0 = allow once, 1 = allow always
   ledgerPayments: boolean, // False if site should not be paid by the ledger. Defaults to true.
   ledgerPaymentsShown: boolean, // False if site should not be paid by the ledger and should not be shown in the UI. Defaults to true.
-  runInsecureContent: boolean // Allow active mixed content
 }
-
-#### Cookie
-
-{?}
+```
 
 ### S3 key format
 
