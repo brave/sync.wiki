@@ -70,7 +70,7 @@ The server sends back to the client:
 
 The deviceID is stored by the client and used to generate secretbox nonces.
 
-Each sync request is end-to-end encrypted using secretbox by the client. Each request is signed using Ed25519, which AWS verifies for client authentication using the userUUID / public key.
+Each sync request is end-to-end encrypted using secretbox by the client. Each request is signed using Ed25519, which the web service verifies for client authentication using the userUUID / public key.
 
 To add a new device, the user has to copy the 32-byte initial random seed to the new device via a QR code or similar. The new device uses the seed to reconstruct all the necessary keys. Then it sends a signed request to the sync server to get a new deviceID.
 
