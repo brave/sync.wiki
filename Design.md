@@ -144,9 +144,11 @@ All records contain:
 
 ### S3 key format
 
-Note keys are limited to 1024 UTF-8 characters.
+Note keys are limited to 1024 UTF-8 characters. We aren't storing any object content, so data will be fetched with LIST only.
 
 Each key represents a change, i.e. "Added a record", "Modified a record", "Deleted a record".
+
+The collection of a user's keys comprises their Sync journal. New devices will read the entire journal and reconstruct the current Sync state.
 
 `/{ userUuid }/{ categoryId }/{ timestamp }/{ part }/{ encrypt(compress({ objectUuid, updateAction, deviceId, objectData={key1: value1, ..} })) }`
 
