@@ -2,12 +2,12 @@
 
 ## Overview
 
-- Data to sync: bookmarks, history, tabs, cookies, site settings, passwords. User chooses collections to sync.
+- Data to sync: bookmarks, history, tabs, cookies?, site settings. User chooses collections to sync.
 - Data encrypted client-side with a single keypair, generated on first run of Sync in a browser client.
 - Clients periodically send writes to our web service.
 - Web service async writes to S3.
 - Clients get reads directly from S3.
-- To add new devices, copy the private encryption key to the new device.
+- To add new devices, copy the private encryption key seed to the new device.
 - Clients resolve conflicts.
 
 ## Architecture
@@ -55,7 +55,24 @@
 
 ### Crypto
 
-halp pls
+The first client generates a 32 byte random seed. This is expanded with HKDF (SHA-512 HMAC) into:
+
+1. Ed25519 signing keypair
+2. NaCl secretbox authenticated encryption secret key
+
+The client then sends to the sync server:
+
+1. The Ed25519 public key (32 bytes). The hex encoding of this is the userUUID which uniquely identifies each "persona".
+
+The server sends back to the client:
+
+3. A number deviceID which is 1 for the first client registered for a "persona", 2 for the second client, etc.
+
+The deviceID is stored by the client and used to generate secretbox nonces.
+
+Each sync request is end-to-end encrypted using secretbox by the client. Each request is signed using Ed25519, which AWS verifies for client authentication using the userUUID / public key.
+
+To add a new device, the user has to copy the 32-byte initial random seed to the new device via a QR code or similar. The new device uses the seed to reconstruct all the necessary keys. Then it sends a signed request to the sync server to get a new deviceID.
 
 ### Records
 
@@ -138,10 +155,6 @@ All records contain:
 
 {?}
 
-#### Password
-
-{?}
-
 ### S3 key format
 
 Note keys are limited to 1024 UTF-8 characters. We aren't storing any object content, so data will be fetched with LIST only.
@@ -152,13 +165,13 @@ The collection of a user's keys comprises their Sync journal. New devices will r
 
 `/{ userUuid }/{ categoryId }/{ timestamp }/{ part }/{ encrypt(compress({ objectUuid, updateAction, deviceId, objectData={key1: value1, ..} })) }`
 
-- userUuid: 16 byte ID, derived from client encryption private key
+- userUuid: 32 byte ID (client public key)
 - categoryId: 1 byte, maps to collection types e.g. bookmarks
 - timestamp: 4 byte
 - part: 1 byte
 - delimiters: /'s - 5 bytes
-- encryption overhead: 20 bytes
-- remaining: 977 bytes
+- encryption overhead: ~20 bytes
+- remaining: 961 bytes
 
 ### API
 
