@@ -4,6 +4,7 @@
 
 - Data to sync: bookmarks, history, tabs, cookies?, site settings. User chooses collections to sync.
 - Data encrypted client-side with a single keypair, generated on first run of Sync in a browser client.
+- Server verifies Ed25519 signature over the request in order to authenticate clients.
 - Clients periodically send writes to our web service.
 - Web service async writes to S3.
 - Clients get reads directly from S3.
