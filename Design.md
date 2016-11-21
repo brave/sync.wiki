@@ -2,7 +2,7 @@
 
 ## Overview
 
-- Data to sync: bookmarks, history, tabs, cookies?, site settings. User chooses collections to sync.
+- Data to sync: bookmarks, history, site settings. User chooses collections to sync.
 - Data encrypted client-side with a single keypair, generated on first run of Sync in a browser client.
 - Server verifies Ed25519 signature over the request in order to authenticate clients.
 - Clients periodically send writes to our web service.
@@ -80,7 +80,7 @@ All records contain:
 
 ```
 {
-  uuid: uuid
+  id: uuid // UUID object ID
 }
 ```
 
@@ -113,7 +113,7 @@ All records contain:
 }
 ```
 
-#### Site setting
+#### SiteSetting
 
 ```
 {
@@ -139,9 +139,9 @@ Each key represents a change, i.e. "Added a record", "Modified a record", "Delet
 
 The collection of a user's keys comprises their Sync journal. New devices will read the entire journal and reconstruct the current Sync state.
 
-`/{ userUuid }/{ categoryId }/{ timestamp }/{ part }/{ encrypt(compress({ objectUuid, updateAction, deviceId, objectData={key1: value1, ..} })) }`
+`/{ userId == user pubkey }/{ categoryId }/{ timestamp }/{ part }/{ encrypt(compress({ objectUuid, updateAction, deviceId, objectData={key1: value1, ..} })) }`
 
-- userUuid: 32 byte ID (client public key)
+- userId: 32 byte, client public key, base64 (hex?) encoded.
 - categoryId: 1 byte, maps to collection types e.g. bookmarks
 - timestamp: 4 byte
 - part: 1 byte
@@ -185,7 +185,77 @@ The collection of a user's keys comprises their Sync journal. New devices will r
 
 ### API
 
-todo
+- Requests are serialized as protocol buffers.
+- All requests are signed with the user's private key, and the result is specified as `signedData` in the request query or body.
+- Each request should include `signedData`; if the endpoint takes no params (e.g. GET /{userId}/devices) the client should include a signed empty request.
 
-### Log format
+#### GET /{userId}/devices/
+List devices. Doesn't show devices with `deleted: true`.
 
+#### Response:
+```js
+// 200
+[
+  {
+    deviceId: number // 1 byte (max 256 devices)
+    name: string // Nickname for device
+  },
+  // ...
+]
+```
+
+#### POST /{userId}/devices/
+Register a new device.
+
+##### Request:
+```js
+{
+  name: string // (Optional) Nickname for device. When missing, server sets name from the client's user agent.
+}
+```
+
+##### Response:
+```js
+// 201
+{
+  deviceId: number,
+  name: string
+}
+```
+
+#### DELETE /{userId}/devices/{deviceId}
+Delete a device. It sets `deleted: true` and keeps the record, however users won't be able to send writes with that device ID and it won't show up in the device list (GET /devices).
+
+
+#### POST /{userId}/{collection name}/
+Add write(s) to a collection. Might include creates, updates, or deletes.
+
+- Data can be sent in the query string or request body.
+- **Requests containing a query string with no body are handled by Fastly**. This is fast but limited to URL size of 4095 bytes (Fastly).
+- If body is present, request goes to the web app.
+- If both query and request body are present, request goes to the web app. It processes both query and body.
+- Collections: `bookmarks`, `historySites`, `siteSettings`
+
+##### Request:
+```js
+{
+  encryptedData: [
+    {
+      action: string, // "create", "update", "delete"
+      deviceId: number, // device doing the write
+      objectId: string, // object uuid
+      objectData: { // new object attributes, e.g.
+        // title: string // e.g. "Cool bookmark"
+        // folderObjectId: string
+      }
+    },
+    // ...
+  ]
+}
+```
+
+
+### DELETE /{userId}/{collection name}
+Delete all records in a collection. No undo.
+
+- Collections: `bookmarks`, `historySites`, `siteSettings`
