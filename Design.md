@@ -173,13 +173,14 @@ Fastly Log format version 2.
 
 ### Collection write journals
 
-- Each key == 1 write (create, update, delete) of a record (e.g. a bookmark).
+- Each key contains one or more writes (create, update, delete) of records (e.g. bookmark, historySite, siteSetting).
 - We're not storing any object content; the keys contain all the data.
 - Note S3 keys are limited to 1024 UTF-8 characters, so large objects are split into multiple parts.
 - Clients will fetch writes directly with S3 LIST /{userId}/{collection}/?start-after={timestamp}
 - Clients will construct Sync state by replaying all journal writes, and keeping locally a timestamp of the last write.
 
-`/{ userId == user pubkey }/{ collection }/{ timestamp }/{ part }/{ encrypt(compress({ objectUuid, updateAction, deviceId, objectData={key1: value1, ..} })) }`
+`/{ userId == user pubkey }/{ collection }/{ timestamp }/({ CRC32(full payload) }/{ part })/{ encrypt(compress([ one or more writes ])) }`
+write: `{ action, deviceId, objectId, objectData={key1: value1, ...} }`
 
 - userId: 32 byte, client public key, base64 (hex?) encoded.
 - categoryId: 1 byte, maps to collection types e.g. bookmarks
@@ -188,6 +189,7 @@ Fastly Log format version 2.
 - delimiters: /'s - 5 bytes
 - encryption overhead: ~20 bytes
 - remaining: 961 bytes
+- requests > 961 bytes are split into multiple parts, and `{ CRC32(full payload) }/{ part }/` is added to each part.
 
 
 ## API
