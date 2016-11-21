@@ -145,6 +145,7 @@ All records contain:
   "t": // number, server's UNIX timestamp in msecs when request started
   "url": // string, full URL, base64 URL-safe encoded
   "method": // string, HTTP method
+  "body": // string, HTTP request body
   "responseCode": // number, HTTP response code sent to the client (for diagnostics)
 }
 ```
@@ -153,7 +154,7 @@ All records contain:
 
 Fastly Log format version 2.
 ```js
-{"t":"%{time.start.msec}V","url":"%{digest.base64url(req.url)}V","method":"%{req.request}V","responseCode":%>s}
+{"t":"%{time.start.msec}V","url":"%{digest.base64url(req.url)}V","method":"%{req.request}V","body":null,"responseCode":%>s}
 ```
 
 
