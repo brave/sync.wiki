@@ -194,27 +194,13 @@ write: `{ action, deviceId, objectId, objectData={key1: value1, ...} }`
 
 ## API
 
-- Requests are serialized as protocol buffers.
+- Requests and responses serialized with protocol buffers.
 - All requests are signed with the user's private key, and the result is specified as `signedData` in the request query or body.
 - Each request should include `signedData`; if the endpoint takes no params (e.g. GET /{userId}/devices) the client should include a signed empty request.
 
-### GET /{userId}/devices/
-List devices. Doesn't show devices with `deleted: true`.
-
-#### Response:
-```js
-// 200
-[
-  {
-    deviceId: number // 1 byte (max 256 devices)
-    name: string // Nickname for device
-  },
-  // ...
-]
-```
 
 ### POST /{userId}/devices/
-Register a new device.
+Register a new device. **Also registers a user** if the userId does not yet exist.
 
 #### Request:
 ```js
@@ -230,6 +216,22 @@ Register a new device.
   deviceId: number,
   name: string
 }
+```
+
+
+### GET /{userId}/devices/
+List devices. Doesn't show devices with `deleted: true`.
+
+#### Response:
+```js
+// 200
+[
+  {
+    deviceId: number // 1 byte (max 256 devices)
+    name: string // Nickname for device
+  },
+  // ...
+]
 ```
 
 ### DELETE /{userId}/devices/{deviceId}
@@ -248,7 +250,7 @@ Add write(s) to a collection. Might include creates, updates, or deletes.
 #### Request:
 ```js
 {
-  encryptedData: [
+  encryptedData: [ // The entire array is encrypted.
     {
       action: string, // "create", "update", "delete"
       deviceId: number, // device doing the write
@@ -268,3 +270,7 @@ Add write(s) to a collection. Might include creates, updates, or deletes.
 Delete all records in a collection. No undo.
 
 - Collections: `bookmarks`, `historySites`, `siteSettings`
+
+
+### DELETE /{userId}
+Delete a user's Sync account. No undo.
