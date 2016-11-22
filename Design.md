@@ -22,34 +22,20 @@
   - Generate Ed25519 keypair and secretbox key from a random seed
   - Export random seed to QR code
   - Import QR code to random seed
-  - Write records (accept a record, encrypt/sign payload, format payload, send to server), buffered up to Fastly URL limit (4095 bytes) ~ 20 records
-  - Read records (query S3, decrypt records), by polling and calling browser callback
+  - Request temporary AWS credentials to access a user's S3 sync data
+  - Write records (accept a record, encrypt/sign payload, format, write to S3), buffered
+  - Read records (query S3, decrypt records) (by polling) and call browser callback
   - (?) Resolve conflicts
   - (?) Delete collections
   - (?) Specify email for recovery
 
-### Web: CDN gateway
-
-- Fastly
-- Log client writes to S3
-- Writes limited to 4095 bytes (Fastly URL limit), ~20 records
-- Bulk writes (e.g. first run sync) go direct to web app.
-
-### Web: S3 raw write log processor
-
-- Triggered by S3 writes
-- AWS Lambda JS script or queues (pending testing)
-- Verify request signatures
-- Write to S3 keys
 
 ### Web app
 
 - JS, Node
 - Heroku
-- Receive big writes and create S3 raw write logs for the S3 raw write log processor
+- Create temporary AWS credentials to access user's S3 prefix
 - Register device and user
-- Delete sync data collection (e.g. all bookmarks)
-- Delete user
 - (? / TODO) Recover via email
 
 
@@ -136,52 +122,36 @@ It's sent with each write and can't be changed.
 
 ## S3
 
-### Raw logs
+- We're not storing any object content; keys contain all the data.
+- Generally clients will request a temporary AWS secret which authorizes them to GET, PUT and LIST S3 data directly.
+- Stored data is serialized with protocol buffers.
 
-- Writes come from clients and are written as "raw logs".
-- A "raw log" record is a server timestamp + http request (method, url, body).
-- A web service async reads raw logs, and commits writes to per-collection write journals.
+### Users
 
-```js
-{
-  "t": // number, server's UNIX timestamp in msecs when request started
-  "url": // string, full URL, base64 URL-safe encoded
-  "method": // string, HTTP method
-  "body": // string, HTTP request body
-  "responseCode": // number, HTTP response code sent to the client (for diagnostics)
-}
-```
+- A user's Sync data is stored in S3 with prefix `/{userId}/`.
+- `userId` == user's pubkey matching the client generated private key.
+- Users register themselves implicitly by registering their first device (See below).
+- Users can delete their Sync account.
 
-#### Fastly log config (Service > Logging > S3 endpoint > Log format)
+### Devices
 
-Fastly Log format version 2.
-```js
-{"t":"%{time.start.msec}V","url":"%{digest.base64url(req.url)}V","method":"%{req.request}V","body":null,"responseCode":%>s}
-```
+- Users register devices through the server to ensure deviceIDs are never reused.
+- The server finds the next available device ID by S3 Listing prefix `/{userId}/devices/`, then S3 Puts `/{userId}/devices/active/1/{ name: "nickname" }` and returns the deviceID to the client. S3 is only eventually consistent, so the server should cache per-user device IDs.
+- To delete devices, the user sends a request to the server which updates the device key from `/{userId}/devices/active/1/{ name: "nickname" }` to `/{userId}/devices/inactive/1/{ name: "nickname" }`.
 
+### Collections
 
-#### S3 log file (via Fastly)
+- Browser record collections are stored at `/{userId}/{collection}/` where collection is one of: bookmark, historySite, siteSetting.
+- A collection is a write journal with writes (create, update, delete) of records.
+- Note the record data is stored in S3 keys which are limited to 1024 UTF-8 characters; so large objects are split into multiple parts.
+- Clients will fetch writes directly with S3 LIST `/{userId}/{collection}/?start-after={timestamp}`
+- Clients will construct Sync state by replaying all journal writes.
+- They'll keep a client-side timestamp of how far they are synced up to, and get updates periodically (15 min?).
+- In case of conflict, clients will preserve the last performed action based on records's S3 LastModified dates.
 
-- Filename: `2016-11-19T09:13:00.000-Nrpod4xPsAFyP0sAAAAA.log`
-- Filename time string quantizes to the log batch interval. Min interval is 1 second.
-- Files contain one or more records. Each record is an HTTP request.
-- No request bodies!
-- Example: ```<134>2016-11-19T09:13:07Z cache-sea1923 brave-sync-raw-staging[204817]: {"t":"1479546780938","url":"Lzc5OWMxN2NhYzVmYzUxZWZlNDJiNDUxZTY1YzNlNzlhNzE2MTQxNzFhOTIyNDM3ZWI2NjgwYzY3MTI4YWM3MjBmMTBhZjdhMzI3ZDUzNjYyM2Q5ZWZmODdkODBhMDcyM2YxMTAzZDc0Yzk0OGY3ZjhiNTEwNmE4NTk4MWEyMjBjLzAvdGVzdDNcPUxVTFo2OVwmbGlrZVw9dHVydGxlczk5JTIwTE9MPUhBWCIiOmRlZWVzdTM=","method":"GET","body":null,"responseCode":200}```
+#### Format
 
-#### S3 log file (via Web app)
-
-- Only difference vs Fastly is the `"body"` is set to the request body.
-
-
-### Collection write journals
-
-- Each key contains one or more writes (create, update, delete) of records (e.g. bookmark, historySite, siteSetting).
-- We're not storing any object content; the keys contain all the data.
-- Note S3 keys are limited to 1024 UTF-8 characters, so large objects are split into multiple parts.
-- Clients will fetch writes directly with S3 LIST /{userId}/{collection}/?start-after={timestamp}
-- Clients will construct Sync state by replaying all journal writes, and keeping locally a timestamp of the last write.
-
-`/{ userId == user pubkey }/{ collection }/{ timestamp }/({ CRC32(full payload) }/{ part })/{ encrypt(compress([ one or more writes ])) }`
+`/{ userId == user pubkey }/{ collection }/{ client timestamp }/({ CRC32(full payload) }/{ part })/{ encrypt(serialize([ one or more writes ])) }`
 write: `{ action, deviceId, objectId, objectData={key1: value1, ...} }`
 
 - userId: 32 byte, client public key, base64 (hex?) encoded.
@@ -238,6 +208,26 @@ List devices. Doesn't show devices with `deleted: true`.
 
 ### DELETE /{userId}/devices/{deviceId}
 Delete a device. It sets `deleted: true` and keeps the record, however users won't be able to send writes with that device ID and it won't show up in the device list (GET /devices).
+
+
+### POST /{userId}/credentials
+
+Returns AWS credential valid for 1 -- 36 hours allowing:
+
+- S3 GetObject, PutObject: /brave-sync/{userId}/bookmarks/*
+- S3 GetObject, PutObject: /brave-sync/{userId}/historySite/*
+- S3 GetObject, PutObject: /brave-sync/{userId}/siteSettings/*
+- S3 GetObject: /brave-sync/{userId}/devices/*
+
+### Response:
+```js
+// 201
+  {
+    awsAccessKeyId: string,
+    awsSecretAccessKey: string,
+    expiresAt: number
+  }
+```
 
 
 ### POST /{userId}/{collection name}/
