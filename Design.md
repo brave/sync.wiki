@@ -35,21 +35,22 @@
 - Writes limited to 4095 bytes (Fastly URL limit), ~20 records
 - Bulk writes (e.g. first run sync) go direct to web app.
 
-### Web: Write log processor
+### Web: S3 raw write log processor
 
 - Triggered by S3 writes
-- AWS Lambda JS script
+- AWS Lambda JS script or queues (pending testing)
 - Verify request signatures
-- Unbatch
 - Write to S3 keys
-- Delete collections
 
 ### Web app
 
 - JS, Node
 - Heroku
-- Receive big writes (first run sync) and write S3 logs for the Write log processor
-- (?) Email recovery
+- Receive big writes and create S3 raw write logs for the S3 raw write log processor
+- Register device and user
+- Delete sync data collection (e.g. all bookmarks)
+- Delete user
+- (? / TODO) Recover via email
 
 
 ## Crypto
@@ -76,7 +77,8 @@ To add a new device, the user has to copy the 32-byte initial random seed to the
 
 ## Sync data
 
-All records contain:
+All sync records now contain a new `id` attribute, set by clients on create.
+It's sent with each write and can't be changed.
 
 ```
 {
