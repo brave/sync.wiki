@@ -10,7 +10,7 @@
 - Clients get reads directly from S3.
 - To add new devices, copy the private encryption key seed to the new device.
 - Clients resolve conflicts.
-- Server does not have access to any unencrypted sync data, nor does it know which devices are making the updates or how many devices there are.
+- Server does not have access to any unencrypted sync data (including the name of the collection that is being updated), nor does it know which devices are making the updates or how many devices there are.
 
 ## Architecture
 
@@ -62,6 +62,7 @@ It's sent with each write and can't be changed.
 ```
 {
   id: uuid // UUID object ID
+  deviceId: number // 1-byte device ID, users can register up to 256 devices
 }
 ```
 
