@@ -47,7 +47,7 @@ To create a new userID, the client generates a 32 byte random seed. This is expa
 1. Ed25519 signing keypair
 2. NaCl secretbox authenticated encryption secret key
 
-The hex encoding of the Ed25519 public key (32 bytes) is the userID which uniquely identifies each "persona". Users may associate multiple devices with the same userID by copying the 32-byte random seed to the new device.
+The hex or base64 encoding of the Ed25519 public key (32 bytes) is the userID which uniquely identifies each "persona". Users may associate multiple devices with the same userID by copying the 32-byte random seed to the new device.
 
 Each sync update is end-to-end encrypted using secretbox by the client so that the server does not see the device ID or any of the sync data. API requests are signed using the Ed25519 keypair, which the web service verifies for client authentication using the userID / public key.
 
@@ -155,7 +155,7 @@ write: `{ action, deviceId, objectId, objectData={key1: value1, ...} }`
 - timestamp: 4 byte
 - part: 1 byte
 - delimiters: /'s - 5 bytes
-- encryption overhead: ~20 bytes
+- encryption overhead: ~40 bytes
 - remaining: 961 bytes
 - requests > 961 bytes are split into multiple parts, and `{ CRC32(full payload) }/{ part }/` is added to each part.
 
