@@ -10,6 +10,7 @@
 - Clients get reads directly from S3.
 - To add new devices, copy the private encryption key seed to the new device.
 - Clients resolve conflicts.
+- Server does not have access to any unencrypted sync data, nor does it know which devices are making the updates or how many devices there are.
 
 ## Architecture
 
