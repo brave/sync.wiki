@@ -41,24 +41,16 @@
 
 ## Crypto
 
-The first client generates a 32 byte random seed. This is expanded with HKDF (SHA-512 HMAC) into:
+To create a new userID, the client generates a 32 byte random seed. This is expanded with HKDF (SHA-512 HMAC) into:
 
 1. Ed25519 signing keypair
 2. NaCl secretbox authenticated encryption secret key
 
-The client then sends to the sync server:
+The hex encoding of the Ed25519 public key (32 bytes) is the userID which uniquely identifies each "persona". Users may associate multiple devices with the same userID by copying the 32-byte random seed to the new device.
 
-1. The Ed25519 public key (32 bytes). The hex encoding of this is the userUUID which uniquely identifies each "persona".
+Each sync update is end-to-end encrypted using secretbox by the client so that the server does not see the device ID or any of the sync data. API requests are signed using the Ed25519 keypair, which the web service verifies for client authentication using the userID / public key.
 
-The server sends back to the client:
-
-3. A number deviceID which is 1 for the first client registered for a "persona", 2 for the second client, etc.
-
-The deviceID is stored by the client and used to generate secretbox nonces.
-
-Each sync request is end-to-end encrypted using secretbox by the client. Each request is signed using Ed25519, which the web service verifies for client authentication using the userUUID / public key.
-
-To add a new device, the user has to copy the 32-byte initial random seed to the new device via a QR code or similar. The new device uses the seed to reconstruct all the necessary keys. Then it sends a signed request to the sync server to get a new deviceID.
+To add a new device, the user has to copy the 32-byte initial random seed to the new device via a QR code or similar. The new device uses the seed to reconstruct all the necessary keys.
 
 
 ## Sync data
