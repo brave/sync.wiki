@@ -36,9 +36,7 @@
 - JS, Node
 - Heroku
 - Create temporary AWS credentials to access user's S3 prefix
-- Register device and user
-- (? / TODO) Recover via email
-
+- Register user
 
 ## Crypto
 
@@ -147,7 +145,8 @@ It's sent with each write and can't be changed.
 
 #### Format
 
-`/{ userId == user pubkey }/{ collection }/{ client timestamp }/({ CRC32(full payload) }/{ part })/{ encrypt(serialize([ one or more writes ])) }`
+`/{ userId == user pubkey }/{ categoryId }/{ client timestamp }/({ CRC32(full payload) }/{ part })/{ encrypt(serialize([ one or more writes ])) }`
+
 write: `{ action, deviceId, objectId, objectData={key1: value1, ...} }`
 
 - userId: 32 byte, client public key, base64 (hex?) encoded.
