@@ -131,13 +131,15 @@ It's sent with each write and can't be changed.
 - A user's Sync data is stored in S3 with prefix `/{userId}/`.
 - `userId` == user's pubkey matching the client generated private key.
 - Users register themselves implicitly by registering their first device (See below).
-- Users can delete their Sync account.
+- Users can delete their Sync account by deleting all S3 keys with prefix /{userId}/.
 
 ### Devices
 
-- Users register devices through the server to ensure deviceIDs are never reused.
-- The server finds the next available device ID by S3 Listing prefix `/{userId}/devices/`, then S3 Puts `/{userId}/devices/active/1/{ name: "nickname" }` and returns the deviceID to the client. S3 is only eventually consistent, so the server should cache per-user device IDs.
-- To delete devices, the user sends a request to the server which updates the device key from `/{userId}/devices/active/1/{ name: "nickname" }` to `/{userId}/devices/inactive/1/{ name: "nickname" }`.
+- A user has many devices.
+- Each write includes the client's device ID so you can see which devices have been writing.
+- Data is stored encrypted in a single object: `/{userId}/devices`.
+- Clients register new devices by reading the devices file, determining the next device ID, selecting it, and writing the new device to the file.
+- (?) Maybe we should obscure file size (add padding?) of the encrypted device list so you can't tell how many devices are in it.
 
 ### Collections
 
@@ -163,106 +165,48 @@ write: `{ action, deviceId, objectId, objectData={key1: value1, ...} }`
 - remaining: 961 bytes
 - requests > 961 bytes are split into multiple parts, and `{ CRC32(full payload) }/{ part }/` is added to each part.
 
+write
+
+```
+// Writes are encrypted as a collection.
+  {
+    action: enum, // "create", "update", "delete"
+    deviceId: bytes, // device doing the write
+    objectId: bytes, // object uuid
+    objectData: { // (Optional / in case of delete). Changed object attributes
+      // title: string // "Cool bookmark"
+      // folderObjectId: bytes // uuid
+    }
+  },
+```
+
 
 ## API
 
-- Requests and responses serialized with protocol buffers.
-- All requests are signed with the user's private key, and the result is specified as `signedData` in the request query or body.
-- Each request should include `signedData`; if the endpoint takes no params (e.g. GET /{userId}/devices) the client should include a signed empty request.
-
-
-### POST /{userId}/devices/
-Register a new device. **Also registers a user** if the userId does not yet exist.
-
-#### Request:
-```js
-{
-  name: string // (Optional) Nickname for device. When missing, server sets name from the client's user agent.
-}
-```
-
-#### Response:
-```js
-// 201
-{
-  deviceId: number,
-  name: string
-}
-```
-
-
-### GET /{userId}/devices/
-List devices. Doesn't show devices with `deleted: true`.
-
-#### Response:
-```js
-// 200
-[
-  {
-    deviceId: number // 1 byte (max 256 devices)
-    name: string // Nickname for device
-  },
-  // ...
-]
-```
-
-### DELETE /{userId}/devices/{deviceId}
-Delete a device. It sets `deleted: true` and keeps the record, however users won't be able to send writes with that device ID and it won't show up in the device list (GET /devices).
+- All client requests are signed with the user's private key, and the result is specified as `signedData` in the request query or body.
+- Each endpoint contains the public key (user ID), which we use to verify the signed request and determine the user's S3 prefix.
+- If an endpoint takes no params the client should include a signed empty request.
 
 
 ### POST /{userId}/credentials
 
-Returns AWS credential valid for 1 -- 36 hours allowing:
+Returns AWS credential valid for 36 hours allowing:
 
-- S3 GetObject, PutObject: /brave-sync/{userId}/bookmarks/*
-- S3 GetObject, PutObject: /brave-sync/{userId}/historySite/*
-- S3 GetObject, PutObject: /brave-sync/{userId}/siteSettings/*
-- S3 GetObject: /brave-sync/{userId}/devices/*
+- S3 ListBucket: /brave-sync/{userId}/*
+- S3 DeleteObject: /brave-sync/{userId}
+- S3 DeleteObject: /brave-sync/{userId}/*
+- S3 GetObject, PutObject: /brave-sync/{userId}/devices
+- For collections `bookmarks`, `historySites`, `siteSettings`:
+  - S3 GetObject, PutObject: /brave-sync/{userId}/{collection}/*
+
 
 ### Response:
-```js
+```
 // 201
   {
     awsAccessKeyId: string,
     awsSecretAccessKey: string,
-    expiresAt: number
+    awsSessionToken: string,
+    expirationTime: number
   }
 ```
-
-
-### POST /{userId}/{collection name}/
-Add write(s) to a collection. Might include creates, updates, or deletes.
-
-- Data can be sent in the query string or request body.
-- **Requests containing a query string with no body are handled by Fastly**. This is fast but limited to URL size of 4095 bytes (Fastly).
-- If body is present, request goes to the web app.
-- If both query and request body are present, request goes to the web app. It processes both query and body.
-- Collections: `bookmarks`, `historySites`, `siteSettings`
-
-#### Request:
-```js
-{
-  encryptedData: [ // The entire array is encrypted.
-    {
-      action: string, // "create", "update", "delete"
-      deviceId: number, // device doing the write
-      objectId: string, // object uuid
-      objectData: { // new object attributes, e.g.
-        // title: string // e.g. "Cool bookmark"
-        // folderObjectId: string
-      }
-    },
-    // ...
-  ]
-}
-```
-
-
-### DELETE /{userId}/{collection name}
-Delete all records in a collection. No undo.
-
-- Collections: `bookmarks`, `historySites`, `siteSettings`
-
-
-### DELETE /{userId}
-Delete a user's Sync account. No undo.
