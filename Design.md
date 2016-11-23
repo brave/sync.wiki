@@ -185,7 +185,7 @@ write
 
 - All client requests are signed with the user's private key, and the result is specified as `signedData` in the request query or body.
 - Each endpoint contains the public key (user ID), which we use to verify the signed request and determine the user's S3 prefix.
-- If an endpoint takes no params the client should include a signed empty request.
+- If an endpoint takes no params the client should include a signature over the current client timestamp (epoch time in seconds). The server must reject the request as invalid if the timestamp is too old, to partially protect against signature replay attacks.
 
 
 ### POST /{userId}/credentials
