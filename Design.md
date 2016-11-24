@@ -2,7 +2,7 @@
 
 ## Overview
 
-- Data to sync: bookmarks, history, site settings. User chooses collections to sync.
+- Data to sync: bookmarks, history, site settings, list of devices. User chooses collections to sync.
 - Data encrypted client-side with a single keypair, generated on first run of Sync in a browser client.
 - Server verifies Ed25519 signature over the request in order to authenticate clients.
 - Clients periodically send writes to our web service.
@@ -10,7 +10,7 @@
 - Clients get reads directly from S3.
 - To add new devices, copy the private encryption key seed to the new device.
 - Clients resolve conflicts.
-- Server does not have access to any unencrypted sync data (including the name of the collection that is being updated), nor does it know which devices are making the updates or how many devices there are.
+- Server does not have access to any unencrypted sync data, nor does it know which devices are making the updates or how many devices there are.
 
 ## Architecture
 
@@ -64,7 +64,7 @@ It's sent with each write and can't be changed.
 }
 ```
 
-### Bookmark
+### Bookmark (categoryId = 0x00)
 
 ```
 {
@@ -80,7 +80,7 @@ It's sent with each write and can't be changed.
 }
 ```
 
-### HistorySite
+### HistorySite (categoryId = 0x01)
 
 ```
 {
@@ -93,7 +93,9 @@ It's sent with each write and can't be changed.
 }
 ```
 
-### SiteSetting
+### Preferences (categoryId = 0x02)
+
+#### SiteSetting
 
 ```
 {
@@ -111,6 +113,14 @@ It's sent with each write and can't be changed.
 }
 ```
 
+#### Device
+
+```
+{
+  deviceId: number,
+  name: (string|undefined) // optional user-chosen name
+}
+```
 
 ## S3
 
@@ -122,33 +132,33 @@ It's sent with each write and can't be changed.
 
 - A user's Sync data is stored in S3 with prefix `/{userId}/`.
 - `userId` == user's pubkey matching the client generated private key.
-- Users register themselves implicitly by registering their first device (See below).
+- Users register themselves implicitly with the first S3 PUT with their userId prefix.
 - Users can delete their Sync account by deleting all S3 keys with prefix /{userId}/.
 
 ### Devices
 
 - A user has many devices.
-- Each write includes the client's device ID so you can see which devices have been writing.
-- Data is stored encrypted in a single object: `/{userId}/devices`.
-- Clients register new devices by reading the devices file, determining the next device ID, selecting it, and writing the new device to the file.
-- (?) Maybe we should obscure file size (add padding?) of the encrypted device list so you can't tell how many devices are in it.
+- Each write includes the client's device ID so clients can see which devices have been writing.
+- New clients read the devices list, determine the next device ID, and write the new device ID to S3. Devices store their own device ID in persistent local storage.
+
 
 ### Collections
 
-- Browser record collections are stored at `/{userId}/{collection}/` where collection is one of: bookmark, historySite, siteSetting.
+- Browser record collections are stored at `/{userId}/{categoryId}/` where categoryId maps to a collection that is one of: bookmark, historySite, preferences.
 - A collection is a write journal with writes (create, update, delete) of records.
 - Note the record data is stored in S3 keys which are limited to 1024 UTF-8 characters; so large objects are split into multiple parts.
-- Clients will fetch writes directly with S3 LIST `/{userId}/{collection}/?start-after={timestamp}`
+- Clients will fetch writes directly with S3 LIST `/{userId}/{categoryId}/?start-after={timestamp}`
 - Clients will construct Sync state by replaying all journal writes.
 - They'll keep a client-side timestamp of how far they are synced up to, and get updates periodically (15 min?).
 - In case of conflict, clients will preserve the last performed action based on records's S3 LastModified dates.
 
 #### Format
 
-`/{ userId == user pubkey }/{ categoryId }/{ client timestamp }/({ CRC32(full payload) }/{ part })/{ encrypt(serialize([ one or more writes ])) }`
+`/{ version }/{ userId == user pubkey }/{ categoryId }/{ client timestamp }/({ CRC32(full payload) }/{ part })/{ encrypt(serialize([ one or more writes ])) }`
 
 write: `{ action, deviceId, objectId, objectData={key1: value1, ...} }`
 
+- version: 1 byte, format version
 - userId: 32 byte, client public key, base64 (hex?) encoded.
 - categoryId: 1 byte, maps to collection types e.g. bookmarks
 - timestamp: 4 byte
@@ -179,18 +189,18 @@ write
 - All client requests are signed with the user's private key, and the result is specified as `signedData` in the request query or body.
 - Each endpoint contains the public key (user ID), which we use to verify the signed request and determine the user's S3 prefix.
 - If an endpoint takes no params the client should include a signature over the current client timestamp (epoch time in seconds). The server must reject the request as invalid if the timestamp is too old, to partially protect against signature replay attacks.
+- `{version}` is the same as the keys' format version
 
 
 ### POST /{userId}/credentials
 
 Returns AWS credential valid for 36 hours allowing:
 
-- S3 ListBucket: /brave-sync/{userId}/*
-- S3 DeleteObject: /brave-sync/{userId}
-- S3 DeleteObject: /brave-sync/{userId}/*
-- S3 GetObject, PutObject: /brave-sync/{userId}/devices
-- For collections `bookmarks`, `historySites`, `siteSettings`:
-  - S3 GetObject, PutObject: /brave-sync/{userId}/{collection}/*
+- S3 ListBucket: /brave-sync/{version}/{userId}/*
+- S3 DeleteObject: /brave-sync/{version}/{userId}
+- S3 DeleteObject: /brave-sync/{version}/{userId}/*
+- For collections `bookmarks`, `historySites`, `preferences`:
+  - S3 GetObject, PutObject: /brave-sync/{version}/{userId}/{collection}/*
 
 
 ### Response:
