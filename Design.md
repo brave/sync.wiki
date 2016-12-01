@@ -34,7 +34,7 @@
 ### Web app
 
 - JS, Node
-- Heroku
+- Heroku (tentative pending a load test. possible alternative is AWS API Gateway)
 - Create temporary AWS credentials to access user's S3 prefix
 - Register user
 
