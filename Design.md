@@ -164,9 +164,9 @@ write: `{ action, deviceId, objectId, objectData={key1: value1, ...} }`
 - timestamp: 4 byte
 - part: 1 byte
 - delimiters: /'s - 5 bytes
+- multi-part overhead (for requests >938 bytes): checksum + part index + delimiters == 4 + 1 + 2 = 7 bytes (`{ CRC32(full payload) }/{ part }/`)
 - encryption overhead: ~40 bytes
-- remaining: 961 bytes
-- requests > 961 bytes are split into multiple parts, and `{ CRC32(full payload) }/{ part }/` is added to each part.
+- remaining: ~938 bytes
 
 write
 
