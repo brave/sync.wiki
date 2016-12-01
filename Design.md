@@ -89,7 +89,7 @@ It's sent with each write and can't be changed.
   customTitle: string, // User provided title for bookmark; overrides title
   lastAccessedTime: number, // datetime.getTime(), null if folder
   creationTime: number, //creation time of bookmark
-  (?) icon: string // URL of the favicon
+  favicon: string // URL of the favicon
 }
 ```
 
@@ -102,10 +102,10 @@ It's sent with each write and can't be changed.
   hostPattern: hostPattern,
   zoomLevel: number,
   shieldsUp: boolean,
-  adControl: string, // (showBraveAds | blockAds | allowAdsAndTracking)
-  cookieControl: string, // (block3rdPartyCookie | allowAllCookies)
+  adControl: enum, // (showBraveAds | blockAds | allowAdsAndTracking)
+  cookieControl: enum, // (block3rdPartyCookie | allowAllCookies)
   safeBrowsing: boolean,
-  noScript: (number|boolean), // true = block scripts, false = allow, 0 = allow once, 1 = allow until restart
+  noScript: boolean, // true = block scripts, false = allow
   httpsEverywhere: boolean,
   fingerprintingProtection: boolean,
   ledgerPayments: boolean, // False if site should not be paid by the ledger. Defaults to true.
@@ -178,7 +178,7 @@ write
     objectId: bytes, // object uuid
     objectData: { // (Optional / in case of delete). Changed object attributes
       // title: string // "Cool bookmark"
-      // folderObjectId: bytes // uuid
+      // folderId: number
     }
   },
 ```
