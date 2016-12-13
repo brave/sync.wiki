@@ -214,7 +214,8 @@ Returns AWS credential valid for 36 hours allowing:
   }
   s3Post: {
     // This is POST form data to be included with writes to S3.
-    // For a fun example see AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-post-example.html
+    // For details see AWS docs:
+    // https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-post-example.html
     postData: {
       AWSAccessKeyId: string,
       policy: string,
