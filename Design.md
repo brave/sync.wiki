@@ -205,11 +205,23 @@ Returns AWS credential valid for 36 hours allowing:
 
 ### Response:
 ```
-// 201
-  {
-    awsAccessKeyId: string,
-    awsSecretAccessKey: string,
-    awsSessionToken: string,
-    expirationTime: number
+{
+  aws: {
+    accessKeyId: string,
+    secretAccessKey: string,
+    sessionToken: string,
+    expiration: string
   }
+  s3Post: {
+    // This is POST form data to be included with writes to S3.
+    // For a fun example see AWS docs: https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-post-example.html
+    postData: {
+      AWSAccessKeyId: string,
+      policy: string,
+      signature: string,
+      acl: string
+    },
+    bucket: string
+  }
+}
 ```
