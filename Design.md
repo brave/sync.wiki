@@ -164,9 +164,11 @@ write: `{ action, deviceId, objectId, objectData={key1: value1, ...} }`
 - timestamp: 4 byte
 - part: 1 byte
 - delimiters: /'s - 5 bytes
-- multi-part overhead (for requests >938 bytes): checksum + part index + delimiters == 4 + 1 + 2 = 7 bytes (`{ CRC32(full payload) }/{ part }/`)
+- multi-part overhead (for requests >933 bytes): checksum + part index + delimiters == 4 + 1 + 2 = 7 bytes (`{ CRC32(full payload) }/{ part }/`)
 - encryption overhead: ~40 bytes
-- remaining: ~938 bytes
+- remaining: ~933 bytes
+
+The max size of a multipart write is around 256 * 933 bytes ~= 262 kb.
 
 write
 
