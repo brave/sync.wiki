@@ -117,8 +117,7 @@ It's sent with each write and can't be changed.
 
 ```
 {
-  deviceId: number,
-  name: (string|undefined) // optional user-chosen name
+  name: string // optional user-chosen name
 }
 ```
 
