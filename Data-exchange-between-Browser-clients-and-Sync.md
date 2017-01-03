@@ -38,6 +38,7 @@ Generally we should implement data exchange logic in the Sync lib whenever reaso
 #### Concurrent writes
 
 This might happen:
+
 1. Device 1 changes a bookmark.
 2. Device 2 gets new SyncRecords then asks Sync lib for resolution.
 3. Device 2 changes the same bookmark, before resolution finishes. This generates an Update SyncRecord.
