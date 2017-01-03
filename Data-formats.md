@@ -69,7 +69,7 @@ message SyncRecord {
 - Latest version: https://github.com/brave/browser-laptop/blob/master/docs/state.md
 - This version: 2017-01-03
 
-```json
+```js
 sites: [{
   location: string,
   title: string,
@@ -109,4 +109,84 @@ siteSettings: {
     runInsecureContent: boolean // Allow active mixed content
   }
 },
+```
+
+## [browser-android-tabs](https://github.com/brave/browser-android-tabs)
+
+- Latest versions:
+  - [bookmark_node.h](https://github.com/brave/browser-android-tabs/blob/master/components/bookmarks/browser/bookmark_node.h#L154)
+- This version: 2017-01-03
+
+```
+  // The unique identifier for this node.
+  int64_t id_;
+
+  // The URL of this node. BookmarkModel maintains maps off this URL, so changes
+  // to the URL must be done through the BookmarkModel.
+  GURL url_;
+
+  // The type of this node. See enum above.
+  Type type_;
+
+  // Date of when this node was created.
+  base::Time date_added_;
+
+  // Date of the last modification. Only used for folders.
+  base::Time date_folder_modified_;
+
+  // The favicon of this node.
+  gfx::Image favicon_;
+
+  // The type of favicon currently loaded.
+  favicon_base::IconType favicon_type_;
+
+  // The URL of the node's favicon.
+  GURL icon_url_;
+
+  // The loading state of the favicon.
+  FaviconState favicon_state_;
+
+  // If not base::CancelableTaskTracker::kBadTaskId, it indicates
+  // we're loading the
+  // favicon and the task is tracked by CancelabelTaskTracker.
+  base::CancelableTaskTracker::TaskId favicon_load_task_id_;
+
+  // A map that stores arbitrary meta information about the node.
+  std::unique_ptr<MetaInfoMap> meta_info_map_;
+
+  // The sync transaction version. Defaults to kInvalidSyncTransactionVersion.
+  int64_t sync_transaction_version_;
+```
+
+## [browser-ios](https://github.com/brave/browser-ios)
+
+- This version: 2017-01-03
+
+```sql
+/* History */
+CREATE TABLE history (id INTEGER PRIMARY KEY AUTOINCREMENT, guid TEXT NOT NULL UNIQUE, url TEXT UNIQUE, title TEXT NOT NULL, server_modified INTEGER, local_modified INTEGER, is_deleted TINYINT NOT NULL, should_upload TINYINT NOT NULL, domain_id INTEGER REFERENCES domains(id) ON DELETE CASCADE, CONSTRAINT urlOrDeleted CHECK (url IS NOT NULL OR is_deleted = 1));
+
+/* Bookmark */
+id INTEGER PRIMARY KEY AUTOINCREMENT, 
+guid TEXT NOT NULL UNIQUE,
+type TINYINT NOT NULL, 
+is_deleted TINYINT NOT NULL DEFAULT 0, 
+parentid TEXT, 
+parentName TEXT, 
+feedUri TEXT, 
+siteUri TEXT, 
+pos INT, 
+title TEXT, 
+description TEXT, 
+bmkUri TEXT, 
+tags TEXT, 
+keyword TEXT, 
+folderName TEXT, 
+queryId TEXT, 
+server_modified INTEGER NOT NULL, 
+hasDupe TINYINT NOT NULL DEFAULT 0, 
+is_overridden TINYINT NOT NULL DEFAULT 0, 
+faviconID INTEGER REFERENCES favicons(id) ON DELETE SET NULL, 
+CONSTRAINT parentidOrDeleted CHECK (parentid IS NOT NULL OR is_deleted = 1), 
+CONSTRAINT parentNameOrDeleted CHECK (parentName IS NOT NULL OR is_deleted = 1);
 ```
