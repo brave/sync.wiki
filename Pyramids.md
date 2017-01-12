@@ -1,0 +1,3 @@
+- pyramids contain stuff and are cool and mysterious
+- pyramids are engineering feats
+- our pyramid is a regular tetrahedron (2x cool)
