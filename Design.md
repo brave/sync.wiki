@@ -57,10 +57,12 @@ To add a new device, the user has to copy the 32-byte initial random seed to the
 All sync records now contain a new `objectId` attribute, set by clients on create.
 It's sent with each write and can't be changed.
 
+All sync PUTs include a 1-byte deviceId, which increments every time a new device is registered. Users can register up to 256 devices
+
+
 ```
 {
   objectId: bytes // UUID object ID
-  deviceId: bytes // 1-byte device ID, users can register up to 256 devices
 }
 ```
 
