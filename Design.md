@@ -1,4 +1,4 @@
-# Sync design
+![the-brave-pyramids-orange-medium](https://cloud.githubusercontent.com/assets/521861/22803946/cefeb50c-eecb-11e6-9831-a9b44c478e09.png)
 
 ## What is Brave Sync?
 
