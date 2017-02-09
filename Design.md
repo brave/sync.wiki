@@ -1,5 +1,5 @@
-#### Welcome to Sync!
-![pyramids contain stuff and are cool and mysterious](https://cloud.githubusercontent.com/assets/521861/22804033/2aaad16a-eecc-11e6-802f-da6c7b377158.png)
+| *Welcome to Sync!* | ![pyramids contain stuff and are cool and mysterious](https://cloud.githubusercontent.com/assets/521861/22804033/2aaad16a-eecc-11e6-802f-da6c7b377158.png)
+| --- | --- |
 
 ## What is Brave Sync?
 
