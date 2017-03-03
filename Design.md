@@ -3,9 +3,11 @@
 
 ## What is Brave Sync?
 
-Brave Sync is a new way to automatically sync browsing data (bookmarks, preferences, history) between devices running Brave browser. It uses client-side encryption such that Brave's servers cannot read your data, since they do not have access to the encryption keys. Sync is *not* designed for data backup; that is, if you delete Brave browser from all your devices, you will not be able to recover old browsing data.
+Brave Sync is a new way to automatically sync browsing data (bookmarks, preferences, history) between devices running Brave browser. It uses client-side encryption such that Brave's servers cannot read your data, since they do not have access to the encryption keys. Sync is **not** designed for data backup; that is, if you delete Brave browser from all your devices, you will probably not be able to recover old browsing data.
 
 Brave Sync is disabled by default. Once you enable it on one device, you will be able to add more devices to Brave Sync by scanning a QR code or entering a secret phrase on the new device which encodes your Brave Sync encryption keys.
+
+Currently sync is only supported on desktop versions of Brave. We are working on adding it to iOS and Android.
 
 In the future, we plan to add support for syncing Brave Payments data as well as an option to use your own sync server on Amazon S3.
 
