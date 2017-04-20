@@ -85,8 +85,7 @@ All sync PUTs include a 1-byte deviceId, which increments every time a new devic
 	title: string,
 	customTitle: string, // User provided title for bookmark; overrides title
 	favicon: string, // URL of the favicon (?) Do we need this
-	lastAccessedTime: number, // datetime.getTime(), null if folder
-	creationTime: number, //creation time of bookmark
+	creationTime: number, // creation time of bookmark
 	isFolder: boolean,
 	folderId: number,
 	parentFolderId: number
@@ -100,7 +99,6 @@ All sync PUTs include a 1-byte deviceId, which increments every time a new devic
   location: string,
   title: string,
   customTitle: string, // User provided title for bookmark; overrides title
-  lastAccessedTime: number, // datetime.getTime(), null if folder
   creationTime: number, //creation time of bookmark
   favicon: string // URL of the favicon
 }
