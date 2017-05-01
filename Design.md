@@ -88,8 +88,7 @@ All sync PUTs include a 1-byte deviceId, which increments every time a new devic
 	lastAccessedTime: number, // datetime.getTime(), null if folder
 	creationTime: number, //creation time of bookmark
 	isFolder: boolean,
-	folderId: number,
-	parentFolderId: number
+	parentFolderObjectId: bytes // UUID object ID of the parent folder
 }
 ```
 
