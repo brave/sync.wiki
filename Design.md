@@ -82,7 +82,7 @@ All sync PUTs include a 1-byte deviceId, which increments every time a new devic
 ```
 {
 	location: string,
-	title: string,
+	title: string, // <title> of a page. Should not be used for folders.
 	customTitle: string, // User provided title for bookmark; overrides title
 	favicon: string, // URL of the favicon (?) Do we need this
 	lastAccessedTime: number, // datetime.getTime(), null if folder
