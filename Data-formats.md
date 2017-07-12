@@ -72,7 +72,7 @@ message SyncRecord {
 ```js
 sites: [{
   location: string,
-  title: string,
+  title: string, // <title> of a page. This should not be used for folders.
   customTitle: string, // User provided title for bookmark; overrides title
   tags: [string], // empty, 'bookmark', 'bookmark-folder', 'pinned', or 'reader'
   favicon: string, // URL of the favicon
