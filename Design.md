@@ -18,7 +18,7 @@ In the future, we plan to add support for syncing Brave Payments data as well as
 - Server verifies Ed25519 signature over the request in order to authenticate clients.
 - Clients periodically send writes to our web service.
 - Web service async writes to S3.
-- Clients get reads directly from S3.
+- Clients get reads directly from S3 or through SQS if it is bookmarks
 - To add new devices, copy the private encryption key seed to the new device.
 - Clients resolve conflicts.
 - Server does not have access to any unencrypted sync data, nor does it know which devices are making the updates or how many devices there are.
@@ -28,7 +28,7 @@ In the future, we plan to add support for syncing Brave Payments data as well as
 ### Client library
 
 - JS
-- To be shared among browser-laptop/Electron, iOS, Android apps.
+- To be shared among brave-core/Chromium, browser-laptop/Electron, iOS, Android apps.
 - Runs in an extension background page and webviews respectively.
 - Methods to:
   - Generate Ed25519 keypair and secretbox key from a random seed
