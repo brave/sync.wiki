@@ -196,6 +196,10 @@ write
   },
 ```
 
+### SQS
+- Used to speed up polling for new records
+- Only support bookmarks for now
+- If records lifetime > 24 hours or sync just initialized, we will still pull records from s3
 
 ## API
 
