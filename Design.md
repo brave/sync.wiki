@@ -7,7 +7,7 @@ Brave Sync is a new way to automatically sync browsing data (bookmarks, preferen
 
 Brave Sync is disabled by default. Once you enable it on one device, you will be able to add more devices to Brave Sync by scanning a QR code or entering a secret phrase on the new device which encodes your Brave Sync encryption keys.
 
-Currently sync is only supported on desktop versions of Brave. We are working on adding it to iOS and Android.
+Currently sync only supports bookmarks in practice.
 
 In the future, we plan to add support for syncing Brave Payments data as well as an option to use your own sync server on Amazon S3.
 
