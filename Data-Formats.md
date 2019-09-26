@@ -16,6 +16,7 @@ as of
 - Laptop:
   - 2017-01-03: [state.md](https://github.com/brave/browser-laptop/blob/master/docs/state.md)
 
+## Platform-independent representation
 
 ```proto
 message MetaInfo {
