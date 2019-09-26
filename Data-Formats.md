@@ -13,8 +13,11 @@ NB: **Always** verify that the information recorded below reflects the latest co
   - 2019-04-15: [SyncBookmark.swift](https://github.com/brave/brave-ios/blob/master/Data/sync/SyncBookmark.swift)
   - 2019-01-16: [SyncDevice.swift](https://github.com/brave/brave-ios/blob/master/Data/sync/SyncDevice.swift)
 
-- Laptop:
+- Browser-Laptop(muon):
   - 2017-01-03: [state.md](https://github.com/brave/browser-laptop/blob/master/docs/state.md)
+
+- Brave-Browser (brave-core):
+  - chromium 77.0.3865.90: [SyncEntity](https://cs.chromium.org/chromium/src/components/sync/protocol/sync.proto?rcl=5f15de15b6831a01f22414d4904bd94de1ee4d08&l=159) 
 
 ## Platform-independent representation
 
