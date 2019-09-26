@@ -1,13 +1,24 @@
-Brave browser clients ([browser-laptop](https://github.com/brave/browser-laptop), [android](https://github.com/brave/browser-android-tabs) and [iOS](https://github.com/brave/browser-ios)) implement browsing data in slightly different ways. This page aims to document them to make it easier to understand.
+# [Sync](https://github.com/brave/sync)
 
-Please note this page's last updated date because formats may have changed since then.
+NB: **Always** verify that the information recorded below reflects the latest commit to the relevant file!
 
-## [sync](https://github.com/brave/sync)
+Latest version
+[api.proto SyncRecord](https://github.com/brave/sync/blob/staging/lib/api.proto#L34),
+as of 2019-05-14.
 
-- Latest version: [api.proto SyncRecord](https://github.com/brave/sync/blob/staging/lib/api.proto#L29)
-- This version: 2017-01-03
+Note that there are platform-specific limitations:
+
+- [Android](#android): `Bookmark.hideInToolbar` and `Bookmark.metaInfo` are ignored
+- [iOS](#ios): only `Bookmark` and `Device` are synchronized
+- [Laptop](#laptop): none known
+
 
 ```proto
+message MetaInfo {
+  optional string key = 1;
+  optional string value = 2;
+}
+
 message SyncRecord {
   enum Action {
     CREATE = 0;
@@ -20,16 +31,22 @@ message SyncRecord {
     string customTitle = 3;
     uint64 lastAccessedTime = 4;
     uint64 creationTime = 5;
+    string favicon = 6;
   }
   message Bookmark {
     Site site = 1;
     bool isFolder = 2;
-    uint32 folderId = 3;
-    uint32 parentFolderId = 4;
+    bytes parentFolderObjectId = 3;
+    bytes previousObjectId = 4; // unused
+    bytes nextObjectId = 5; // unused
+    repeated string fields = 6;
+    bool hideInToolbar = 7;
+    string order = 8;
+    repeated MetaInfo metaInfo= 9;
   }
   message SiteSetting {
     string hostPattern = 1;
-    int32 zoomLevel = 2;
+    float zoomLevel = 2;
     bool shieldsUp = 3;
     enum AdControl {
       SHOW_BRAVE_ADS = 0;
@@ -39,6 +56,7 @@ message SyncRecord {
     enum CookieControl {
       BLOCK_THIRD_PARTY_COOKIE = 0;
       ALLOW_ALL_COOKIES = 1;
+      BLOCK_ALL_COOKIES = 2;
     }
     AdControl adControl = 4;
     CookieControl cookieControl = 5;
@@ -48,6 +66,7 @@ message SyncRecord {
     bool fingerprintingProtection = 9;
     bool ledgerPayments = 10;
     bool ledgerPaymentsShown = 11;
+    repeated string fields = 12;
   }
   message Device {
     string name = 1;
@@ -64,10 +83,11 @@ message SyncRecord {
 }
 ```
 
-## [browser-laptop](https://github.com/brave/browser-laptop)
+# [Laptop](https://github.com/brave/brave-browser)
 
-- Latest version: https://github.com/brave/browser-laptop/blob/master/docs/state.md
-- This version: 2017-01-03
+Latest version
+[state.md](https://github.com/brave/browser-laptop/blob/master/docs/state.md),
+as of 2017-01-03.
 
 ```js
 sites: [{
@@ -108,14 +128,14 @@ siteSettings: {
     ledgerPaymentsShown: boolean, // False if site should not be paid by the ledger and should not be shown in the UI. Defaults to true.
     runInsecureContent: boolean // Allow active mixed content
   }
-},
+}
 ```
 
-## [browser-android-tabs](https://github.com/brave/browser-android-tabs)
+# [Android](https://github.com/brave/browser-android-tabs)
 
-- Latest versions:
-  - [bookmark_node.h](https://github.com/brave/browser-android-tabs/blob/master/components/bookmarks/browser/bookmark_node.h#L154)
-- This version: 2017-01-03
+- Latest version
+[bookmark_node.h](https://github.com/brave/browser-android-tabs/blob/master/components/bookmarks/browser/bookmark_node.h#L154),
+as of 2018-10-18.
 
 ```
   // The unique identifier for this node.
@@ -158,35 +178,33 @@ siteSettings: {
   int64_t sync_transaction_version_;
 ```
 
-## [browser-ios](https://github.com/brave/browser-ios)
+# [iOS](https://github.com/brave/brave-ios)
 
-- This version: 2017-01-03
+Latest version 
+[SyncRecord.swift](https://github.com/brave/brave-ios/blob/master/Data/sync/SyncRecord.swift)
+as of 2019-03-05:
 
-```sql
-/* History */
-CREATE TABLE history (id INTEGER PRIMARY KEY AUTOINCREMENT, guid TEXT NOT NULL UNIQUE, url TEXT UNIQUE, title TEXT NOT NULL, server_modified INTEGER, local_modified INTEGER, is_deleted TINYINT NOT NULL, should_upload TINYINT NOT NULL, domain_id INTEGER REFERENCES domains(id) ON DELETE CASCADE, CONSTRAINT urlOrDeleted CHECK (url IS NOT NULL OR is_deleted = 1));
-
+```swift
 /* Bookmark */
-id INTEGER PRIMARY KEY AUTOINCREMENT, 
-guid TEXT NOT NULL UNIQUE,
-type TINYINT NOT NULL, 
-is_deleted TINYINT NOT NULL DEFAULT 0, 
-parentid TEXT, 
-parentName TEXT, 
-feedUri TEXT, 
-siteUri TEXT, 
-pos INT, 
-title TEXT, 
-description TEXT, 
-bmkUri TEXT, 
-tags TEXT, 
-keyword TEXT, 
-folderName TEXT, 
-queryId TEXT, 
-server_modified INTEGER NOT NULL, 
-hasDupe TINYINT NOT NULL DEFAULT 0, 
-is_overridden TINYINT NOT NULL DEFAULT 0, 
-faviconID INTEGER REFERENCES favicons(id) ON DELETE SET NULL, 
-CONSTRAINT parentidOrDeleted CHECK (parentid IS NOT NULL OR is_deleted = 1), 
-CONSTRAINT parentNameOrDeleted CHECK (parentName IS NOT NULL OR is_deleted = 1);
+var objectId: [Int]?
+var deviceId: [Int]?
+var action: Int?
+var objectData: SyncObjectDataType?
+var isFavorite: Bool = false
+var isFolder: Bool? = false
+var parentFolderObjectId: [Int]?
+var syncOrder: String?
+var customTitle: String?
+var title: String?
+var favicon: String?
+var location: String?
+var creationTime: Int?
+var lastAccessedTime: Int?
+
+/* Device */
+var objectId: [Int]?
+var deviceId: [Int]?
+var action: Int?
+var objectData: SyncObjectDataType?
+var name: String?
 ```
