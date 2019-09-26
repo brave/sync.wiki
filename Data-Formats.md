@@ -1,5 +1,3 @@
-# Data Formats
-
 NB: **Always** verify that the information recorded below reflects the latest commit to the relevant file!
 
 # Platform-independent Information

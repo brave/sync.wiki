@@ -1,5 +1,3 @@
-# Data Exchange
-
 Browser clients periodically send and receive data via Sync.
 
 Generally we should implement data exchange logic in the Sync lib whenever reasonable, because we want to simplify browser integrations and keep Sync behavior consistent across platforms.
