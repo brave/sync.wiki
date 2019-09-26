@@ -2,7 +2,7 @@
 
 NB: **Always** verify that the information recorded below reflects the latest commit to the relevant file!
 
-Latest version
+Latest version of
 [api.proto SyncRecord](https://github.com/brave/sync/blob/staging/lib/api.proto#L34),
 as of 2019-05-14.
 
@@ -85,7 +85,7 @@ message SyncRecord {
 
 # [Laptop](https://github.com/brave/brave-browser)
 
-Latest version
+Latest version of
 [state.md](https://github.com/brave/browser-laptop/blob/master/docs/state.md),
 as of 2017-01-03.
 
@@ -133,7 +133,7 @@ siteSettings: {
 
 # [Android](https://github.com/brave/browser-android-tabs)
 
-- Latest version
+- Latest version of
 [bookmark_node.h](https://github.com/brave/browser-android-tabs/blob/master/components/bookmarks/browser/bookmark_node.h#L154),
 as of 2018-10-18.
 
@@ -180,7 +180,7 @@ as of 2018-10-18.
 
 # [iOS](https://github.com/brave/brave-ios)
 
-Latest version 
+Latest version of
 [SyncRecord.swift](https://github.com/brave/brave-ios/blob/master/Data/sync/SyncRecord.swift)
 as of 2019-03-05:
 
