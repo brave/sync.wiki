@@ -1,17 +1,17 @@
 NB: **Always** verify that the information recorded below reflects the latest commit to the relevant file:
 
 - All Platforms:
-  - Latest: [api.proto SyncRecord](https://github.com/brave/sync/blob/staging/lib/api.proto#L34),
-as of 2019-05-14
+  - 2019-05-14: [api.proto SyncRecord](https://github.com/brave/sync/blob/staging/lib/api.proto#L34),
   - Known limitations: only `Bookmark` and `Device` are synchronized
 
 - Android:
   - 2018-10-18: [bookmark_node.h](https://github.com/brave/browser-android-tabs/blob/master/components/bookmarks/browser/bookmark_node.h#L154)
-as of 
   - Known limitations: `Bookmark.hideInToolbar` and `Bookmark.metaInfo` are ignored
 
 - iOS:
   - 2019-03-05: [SyncRecord.swift](https://github.com/brave/brave-ios/blob/master/Data/sync/SyncRecord.swift)
+  - 2019-04-15: [SyncBookmark.swift](https://github.com/brave/brave-ios/blob/master/Data/sync/SyncBookmark.swift)
+  - 2019-01-16: [SyncDevice.swift](https://github.com/brave/brave-ios/blob/master/Data/sync/SyncDevice.swift)
 
 - Laptop:
   - 2017-01-03: [state.md](https://github.com/brave/browser-laptop/blob/master/docs/state.md)
