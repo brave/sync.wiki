@@ -18,7 +18,7 @@ Generally we should implement data exchange logic in the Sync lib whenever reaso
 ### First init
 
 - Browser client generates or imports a symmetric key seed. To the user, they create or join a "Sync group".
-- User chooses collections to Sync.
+- The browser *may* allow the user to choose collections to sync. (As of this writing, all collections are sync'd.)
 - Browser uploads new SyncRecords, browser objects without objectIds.
 - Browser gets all existing SyncRecords (See below: Getting new SyncRecords).
 
