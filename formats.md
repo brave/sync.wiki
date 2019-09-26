@@ -1,4 +1,4 @@
-# [Sync](https://github.com/brave/sync)
+# Data Formats
 
 NB: **Always** verify that the information recorded below reflects the latest commit to the relevant file!
 
