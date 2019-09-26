@@ -10,7 +10,7 @@ Note that there are platform-specific limitations:
 
 - [Android](#android): `Bookmark.hideInToolbar` and `Bookmark.metaInfo` are ignored
 - [iOS](#ios): only `Bookmark` and `Device` are synchronized
-- [Laptop](#laptop): none known
+- [Laptop](#laptop): only `Bookmark` and `Device` are synchronized
 
 
 ```proto
@@ -79,54 +79,6 @@ message SyncRecord {
     Site historySite = 5;
     SiteSetting siteSetting = 6;
     Device device = 7;
-  }
-}
-```
-
-# [Laptop](https://github.com/brave/brave-browser)
-
-Latest version of
-[state.md](https://github.com/brave/browser-laptop/blob/master/docs/state.md),
-as of 2017-01-03.
-
-```js
-sites: [{
-  location: string,
-  title: string, // <title> of a page. This should not be used for folders.
-  customTitle: string, // User provided title for bookmark; overrides title
-  tags: [string], // empty, 'bookmark', 'bookmark-folder', 'pinned', or 'reader'
-  favicon: string, // URL of the favicon
-  themeColor: string, // css compatible color string
-  lastAccessedTime: number, // datetime.getTime()
-  creationTime: number, //creation time of bookmark
-  partitionNumber: number, // Optionally specifies a specific session
-  folderId: number, // Set for bookmark folders only
-  parentFolderId: number // Set for bookmarks and bookmark folders only
-}],
-siteSettings: {
-  [hostPattern]: {
-    zoomLevel: number,
-    mediaPermission: boolean,
-    geolocationPermission: boolean,
-    notificationsPermission: boolean,
-    midiSysexPermission: boolean,
-    pointerLockPermission: boolean,
-    fullscreenPermission: boolean,
-    openExternalPermission: boolean,
-    protocolRegistrationPermission: boolean,
-    savePasswords: boolean, // Only false or undefined/null
-    shieldsUp: boolean,
-    adControl: string, // (showBraveAds | blockAds | allowAdsAndTracking)
-    cookieControl: string, // (block3rdPartyCookie | allowAllCookies)
-    safeBrowsing: boolean,
-    noScript: (number|boolean), // true = block scripts, false = allow, 0 = allow once, 1 = allow until restart
-    httpsEverywhere: boolean,
-    fingerprintingProtection: boolean,
-    flash: (number|boolean), // approval expiration time if allowed, false if never allow
-    widevine: (number|boolean), // false = block widevine, 0 = allow once, 1 = allow always
-    ledgerPayments: boolean, // False if site should not be paid by the ledger. Defaults to true.
-    ledgerPaymentsShown: boolean, // False if site should not be paid by the ledger and should not be shown in the UI. Defaults to true.
-    runInsecureContent: boolean // Allow active mixed content
   }
 }
 ```
@@ -207,4 +159,60 @@ var deviceId: [Int]?
 var action: Int?
 var objectData: SyncObjectDataType?
 var name: String?
+```
+
+# [Laptop](https://github.com/brave/brave-browser)
+
+Latest version of
+[state.md](https://github.com/brave/browser-laptop/blob/master/docs/state.md),
+as of 2017-01-03.
+
+```js
+  bookmarks: {
+    [bookmarkKey]: {
+      favicon: string, // URL of the favicon
+      key: string, // key is duplication of bookmarkKey
+      location: string,
+      objectId: Array.<number>,
+      originalSeed: Array.<number>, // bookmarks that have been synced before a sync profile reset
+      parentFolderId: number,
+      partitionNumber: number, // optionally specifies a specific session
+      skipSync: boolean,
+      title: string
+    }
+  },
+  bookmarkFolders: {
+    [folderKey]: {
+      folderId: number,
+      key: string, // key is duplication of folderKey
+      objectId: Array.<number>,
+      originalSeed: Array.<number>, // only set for bookmarks that have been synced before a sync profile reset
+      parentFolderId: number, // set for bookmarks and bookmark folders only
+      skipSync: boolean, // Set for objects FETCHed by sync
+      title: string
+    }
+  },
+  sync: {
+    lastFetchTimestamp: integer // the last time new sync records were fetched in seconds
+    deviceId: Array.<number>,
+    devices: {
+      [deviceId]: {
+        name: string,
+        lastRecordTimestamp: number // last seen Sync record from this device
+      }
+    },
+    objectId: Array.<number>, // objectId for this sync device
+    objectsById: {
+      [string of objectId joined by pipes |]: Array.<string> // array key path within appState, so we can do appState.getIn({key path})
+    },
+    pendingRecords: { // OrderedMap of unconfirmed (not yet downloaded) sync records.
+      [objectId]: {
+        enqueueTimestamp: number // new Date().getTime() when record was submitted
+        record: object, // Sync record sent with SEND_SYNC_RECORDS
+      }
+    },
+    seed: Array.<number>,
+    seedQr: string, // data URL of QR code representing the seed
+    setupError: string? // indicates that an error occurred during sync setup
+  }
 ```
