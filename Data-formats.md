@@ -2,16 +2,18 @@
 
 NB: **Always** verify that the information recorded below reflects the latest commit to the relevant file!
 
+# Platform-independent Information
 Latest version of
 [api.proto SyncRecord](https://github.com/brave/sync/blob/staging/lib/api.proto#L34),
 as of 2019-05-14.
 
+At present, only `Bookmark` and `Device` are synchronized.
+
 Note that there are platform-specific limitations:
 
 - [Android](#android): `Bookmark.hideInToolbar` and `Bookmark.metaInfo` are ignored
-- [iOS](#ios): only `Bookmark` and `Device` are synchronized
-- [Laptop](#laptop): only `Bookmark` and `Device` are synchronized
-
+- [iOS](#ios): none known
+- [Laptop](#laptop):  none known
 
 ```proto
 message MetaInfo {
