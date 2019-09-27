@@ -25,7 +25,8 @@ Prior to uploading a created object, the client library assigns the objectId.
 
 1. The user creates (or joins) a "Sync Chain", which causes the browser to generate (or import) a symmetric key seed.
 
-    The browser *may* allow the user to choose collections to sync. (As of this writing, all collections are sync'd.)
+    The browser *may* allow the user to choose which collections to sync;
+however, as of this writing, there is only one supported collection "BookMarks".
 
 2. The browser uploads new SyncRecords, with the client library assigning each an objectId.
 
