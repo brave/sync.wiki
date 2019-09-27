@@ -42,12 +42,12 @@ message SyncRecord {
     Site site = 1;
     bool isFolder = 2;
     bytes parentFolderObjectId = 3;
-    bytes previousObjectId = 4; // unused
-    bytes nextObjectId = 5; // unused
+    bytes previousObjectId = 4;     // unused
+    bytes nextObjectId = 5;         // unused
     repeated string fields = 6;
     bool hideInToolbar = 7;
     string order = 8;
-    repeated MetaInfo metaInfo= 9;
+    repeated MetaInfo metaInfo = 9;
   }
   message SiteSetting {
     string hostPattern = 1;
@@ -76,6 +76,7 @@ message SyncRecord {
   message Device {
     string name = 1;
   }
+
   Action action = 1;
   bytes deviceId = 2;
   bytes objectId = 3;
