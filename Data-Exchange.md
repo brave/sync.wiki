@@ -1,4 +1,4 @@
-**NB: this wiki is currently undergoing a thorough review. please check back often to see when this notice disappears!**
+>**NB: this wiki is currently undergoing a thorough review. please check back often to see when this notice disappears!**
 
 ## Terminology
 
@@ -18,6 +18,10 @@ encoded as JSON.
 Prior to uploading a created object, the client library assigns the objectId.
 
 # Processing
+
+Note that,
+at present,
+the iOS platform does not implement the retry algorithm (or retry store) described in these procedures.
 
 ## Initial Sychronization
 
@@ -97,24 +101,22 @@ resolves any conflicts, e.g.,
 
 ## Conflict Resolution
 
-Note that processing of SyncRecords occurs asynchronously with respect to other browser activities.
+Processing of SyncRecords occurs asynchronously with respect to other browser activities.
 For example:
 
 1. Device 1 changes a bookmark resulting in a update SyncRecord (eventually) being uploaded.
 
-2. Device 2 receives the SyncRecord and executes Step 5 of the retrieval procedure.
+2. Device 2 receives the SyncRecord and executes Step 5 of
+[the retrieval procedure](#retrieving-syncrecords).
 
-3. Prior to Step 7 completing,
-Device 2 changes the same bookmark,
+3. Prior to Step 7 of [the retrieval procedure](#retrieving-syncrecords) completing,
+device 2 changes the same bookmark,
 and an update SyncRecord is generated.
 
-4. When Step 7 completes,
-the bookmark is overwritten with the the SyncRecord from device 1.
-**DOES ANY CLIENT DETECT THIS (DIRTY BIT)?**
+4. When Step 7 of [the retrieval procedure](#retrieving-syncrecords) completes,
+the bookmark on device 2 is overwritten with the the SyncRecord from device 1 --
+the bookmark no longer reflects the change made by device 2 moments earlier.
 
 5. Device 2 (eventually) receives the SyncRecord that it generated,
-and upon completion of Step 7,
+and upon completion of its Step 7 of [the retrieval procedure](#retrieving-syncrecords),
 the bookmark reflects the change made by device 2.
-
-We can optimize this by skipping Sync lib IPC resolution when subsequent batches of SyncRecords have the browser's own deviceId.
-**WOULD SOMEONE EXPLAIN THIS TO ME?**
