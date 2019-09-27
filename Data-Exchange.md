@@ -38,6 +38,8 @@ however, as of this writing, there is only one supported collection "BookMarks".
 
 1. The browser periodically checks whether any browser objects have been created, modified or deleted after the corresponding
    sync object was retrieved.
+
+    However, the iOS platform does uploads "on demand", instead of maintain a send queue.
    
 2. For each such browser object, a coresponding SyncRecord is created.
 
