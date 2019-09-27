@@ -2,11 +2,9 @@
 
 ## Terminology
 
-- *deviceId*: The primary key for a client, encoded as an integer, shared across platforms.
+- *deviceId*: The primary key for a client, encoded as an array with a single integer-valued element, shared across platforms.
 When a device creates or joins a "Sync Chain",
 it assigns itself the deviceId.
-
-    **JUST CHECKING: WHAT IS THE RANGE OF POSSIBLE VALUES FOR A deviceId?**
 
 - *Browser object*: Browser-specific representation of a syncable object (differs between platforms).
 
