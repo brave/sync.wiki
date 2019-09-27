@@ -51,7 +51,7 @@ resolves any conflicts, e.g.,
 
 7. The browser repeats this procedure using the timestamp value identified in Step 3.
 
-## Updating SyncRecords
+## Sending SyncRecords
 
 ...
 
