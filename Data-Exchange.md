@@ -1,6 +1,4 @@
->**NB: this wiki is currently undergoing a thorough review. please check back often to see when this notice disappears!**
-
-## Terminology
+# Terminology
 
 - `deviceId`: The primary key for a client, encoded as an array with a single integer-valued element, shared across
     platforms.  When a device creates or joins a "Sync Chain", it assigns itself the `deviceId`.
@@ -29,9 +27,11 @@ the iOS platform does not implement the retry algorithm (or retry store) describ
     The browser *may* allow the user to choose which collections to sync;
 however, as of this writing, there is only one supported collection "BookMarks".
 
-2. The browser uploads new `SyncRecords`, with the client library assigning each an objectId.
+2. The browser determines its own `deviceId` (see [below](#device-initialization))
 
-3. The Browser retrieves all existing `SyncRecords`.
+3. The browser uploads new `SyncRecords`, with the client library assigning each an objectId.
+
+4. The Browser retrieves all existing `SyncRecords`.
 
 ## Sending `SyncRecords`
 
@@ -77,7 +77,7 @@ the associated `SyncRecords` are removed from the retry store.
     Optionally, the browser may also specify the maximum number of records to return.
     (On mobile platforms, no more than 300 records are retrieved at a time.)
 
-2. If no records are returned, processing completes; otherwise:
+n2. If no records are returned, processing completes; otherwise:
 
 3. The browser identifies and preserves the most recent timestamp in the record set.
 
@@ -100,7 +100,7 @@ resolves any conflicts, e.g.,
 
 8. The browser repeats this procedure using the timestamp value identified in Step 3.
 
-## Conflict Resolution
+### Conflict Resolution
 
 Processing of `SyncRecords` occurs asynchronously with respect to other browser activities.
 For example:
@@ -121,3 +121,18 @@ the bookmark no longer reflects the change made by device 2 moments earlier.
 5. Device 2 (eventually) receives the `SyncRecord` that it generated,
 and upon completion of its Step 7 of [the retrieval procedure](#retrieving-syncrecords),
 the bookmark reflects the change made by device 2.
+
+# Device Initialization
+**NB: This procedure contains a [race-condition](https://github.com/brave/sync/issues/333).
+A new procedure is being developed, along with a recovery algorithm.**
+
+1. If the client is creating the "Sync Chain",
+it assigns itself a `deviceId` of 0 and no processing completes; otherwise:
+
+2. The Browser retrieves all existing `SyncRecords`,
+and examines each that contains a creation of a `Device` object.
+
+3. For each `SyncRecord`,
+it finds the largest `deviceId` present.
+
+4. It assigns itself a `deviceId` equal to the sum of the largest value observed and one.

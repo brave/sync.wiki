@@ -12,11 +12,12 @@ NB: **Always** verify that the information recorded below reflects the latest co
   - 2019-03-05: [SyncRecord.swift](https://github.com/brave/brave-ios/blob/master/Data/sync/SyncRecord.swift)
   - 2019-04-15: [SyncBookmark.swift](https://github.com/brave/brave-ios/blob/master/Data/sync/SyncBookmark.swift)
   - 2019-01-16: [SyncDevice.swift](https://github.com/brave/brave-ios/blob/master/Data/sync/SyncDevice.swift)
+  - Known limitations: `Bookmark.hideInToolbar` and `Bookmark.metaInfo` are ignored
 
 - Brave-Browser (brave-core):
   - 2019-07-10 chromium 77.0.3865.90: [SyncEntity](https://cs.chromium.org/chromium/src/components/sync/protocol/sync.proto?rcl=5f15de15b6831a01f22414d4904bd94de1ee4d08&l=159) 
 
-## Platform-independent representation
+# Platform-independent representation
 
 ```proto
 message MetaInfo {
