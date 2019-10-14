@@ -1,7 +1,10 @@
 | *Welcome to Sync!* | ![pyramids contain stuff and are cool and mysterious](https://cloud.githubusercontent.com/assets/521861/22804033/2aaad16a-eecc-11e6-802f-da6c7b377158.png)
 | --- | --- |
 
-**This information is currently being refactored and may be out of date. Check the other wiki pages.**
+**This page is deprecated.
+It explains the original design of Brave Sync.
+For current information,
+please consult [this](https://github.com/brave/sync/wiki).**
 
 ## What is Brave Sync?
 
